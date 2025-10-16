@@ -44,6 +44,6 @@ setup(
         ]
     },
     install_requires=[
-        "sqlparse==0.4.1",
+        "sqlparse==0.5.3",
     ],
 )
