@@ -39,7 +39,7 @@ setup(
         "dev": [
             "black==20.8b1",
             "coverage==5.3.1",
-            "pylint==2.6.0",
+            "pylint==3.3.9",
             "pytest==6.2.1",
         ]
     },
