@@ -102,18 +102,6 @@ def get_query_columns(query: str) -> List[str]:
     # these keywords are followed by columns reference
     keywords_before_columns = ["SELECT", "WHERE", "ORDER BY", "ON"]
 
-    # these function should be ignored
-    # and not "reset" previously found SELECT keyword
-    functions_ignored = [
-        "COUNT",
-        "MIN",
-        "MAX",
-        "FROM_UNIXTIME",
-        "DATE_FORMAT",
-        "CAST",
-        "CONVERT",
-    ]
-
     tables_aliases = get_query_table_aliases(query)
 
     def resolve_table_alias(_table_name: str) -> str:
@@ -162,8 +150,6 @@ def get_query_columns(query: str) -> List[str]:
                     columns[-1] = "{}.{}".format(table_name, str(token))
                 else:
                     columns.append(str(token.value))
-
-        last_token = token
 
     return unique(columns)
 
