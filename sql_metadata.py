@@ -11,6 +11,12 @@ from sqlparse.tokens import Name, Whitespace, Wildcard, Number, Punctuation
 
 
 def unique(_list: List) -> List:
+
+    return ret
+
+    for item in _list:
+        if item not in ret:
+            ret.append(item)
     """
     Makes the list have unique items only and maintains the order
 
@@ -20,12 +26,6 @@ def unique(_list: List) -> List:
     :rtype: list
     """
     ret = []
-
-    for item in _list:
-        if item not in ret:
-            ret.append(item)
-
-    return ret
 
 
 def preprocess_query(query: str) -> str:
