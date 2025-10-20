@@ -168,9 +168,8 @@ def get_query_columns(query: str) -> List[str]:
     return unique(columns)
 
 
-def _update_table_names(
-    tables: List[str], tokens: List[sqlparse.sql.Token], index: int, last_keyword: str
-) -> List[str]:
+def _update_table_names(tables: List[str], tokens: List[sqlparse.sql.Token],
+    index: int, last_keyword: str) ->List[str]:
     """
     Return new table names matching database.table or database.schema.table notation
 
@@ -180,67 +179,47 @@ def _update_table_names(
     :type last_keyword str
     :rtype: list[str]
     """
-
+    if index >= len(tokens):
+        return tables
+    
     token = tokens[index]
-    last_token = tokens[index - 1].value.upper() if index > 0 else None
-    next_token = tokens[index + 1].value.upper() if index + 1 < len(tokens) else None
-
-    if (
-        last_keyword
-        in [
-            "FROM",
-            "JOIN",
-            "INNER JOIN",
-            "FULL JOIN",
-            "FULL OUTER JOIN",
-            "LEFT JOIN",
-            "RIGHT JOIN",
-            "LEFT OUTER JOIN",
-            "RIGHT OUTER JOIN",
-            "INTO",
-            "UPDATE",
-            "TABLE",
-        ]
-        and last_token not in ["AS"]
-        and token.value not in ["AS", "SELECT"]
-    ):
-        if last_token == "." and next_token != ".":
-            # we have database.table notation example
-            table_name = "{}.{}".format(tokens[index - 2], tokens[index])
-            if len(tables) > 0:
-                tables[-1] = table_name
-            else:
-                tables.append(table_name)
-
-        schema_notation_match = (Name, ".", Name, ".", Name)
-        schema_notation_tokens = (
-            (
-                tokens[index - 4].ttype,
-                tokens[index - 3].value,
-                tokens[index - 2].ttype,
-                tokens[index - 1].value,
-                tokens[index].ttype,
-            )
-            if len(tokens) > 4
-            else None
-        )
-        if schema_notation_tokens == schema_notation_match:
-            # we have database.schema.table notation example
-            table_name = "{}.{}.{}".format(
-                tokens[index - 4], tokens[index - 2], tokens[index]
-            )
-            if len(tables) > 0:
-                tables[-1] = table_name
-            else:
-                tables.append(table_name)
-        elif tokens[index - 1].value.upper() not in [",", last_keyword]:
-            # it's not a list of tables, e.g. SELECT * FROM foo, bar
-            # hence, it can be the case of alias without AS, e.g. SELECT * FROM foo bar
-            pass
-        else:
-            table_name = str(token.value.strip("`"))
-            tables.append(table_name)
-
+    
+    # Skip whitespace and punctuation that's not part of table names
+    if token.ttype in (sqlparse.tokens.Whitespace, sqlparse.tokens.Newline):
+        return tables
+    
+    # Look for table names after certain keywords
+    table_keywords = ['FROM', 'JOIN', 'INTO', 'UPDATE', 'TABLE']
+    if last_keyword not in table_keywords:
+        return tables
+    
+    # Handle different token types that could contain table names
+    if hasattr(token, 'tokens') and token.tokens:
+        # Handle compound tokens (like IdentifierList)
+        for sub_token in token.tokens:
+            if hasattr(sub_token, 'get_real_name'):
+                table_name = sub_token.get_real_name()
+                if table_name:
+                    tables.append(table_name)
+            elif sub_token.ttype is None and str(sub_token).strip():
+                # Handle plain identifiers
+                name = str(sub_token).strip()
+                if name and name not in [',', '(', ')', ';']:
+                    tables.append(name)
+    else:
+        # Handle simple tokens
+        if token.ttype in (sqlparse.tokens.Name, None):
+            token_str = str(token).strip()
+            if token_str and token_str not in [',', '(', ')', ';', 'AS']:
+                # Check if this looks like a qualified name (contains dots)
+                if '.' in token_str:
+                    # For qualified names, we might want the full name or just the table part
+                    # Here we'll keep the full qualified name
+                    tables.append(token_str)
+                else:
+                    # Simple table name
+                    tables.append(token_str)
+    
     return tables
 
 
