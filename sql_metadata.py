@@ -346,6 +346,9 @@ def get_query_limit_and_offset(query: str) -> Optional[Tuple[int, int]]:
     return limit, offset or 0
 
 
+import re
+from typing import Dict
+
 def get_query_table_aliases(query: str) -> Dict[str, str]:
     """
     Returns tables aliases mapping from a given query
@@ -353,28 +356,51 @@ def get_query_table_aliases(query: str) -> Dict[str, str]:
     E.g. SELECT a.* FROM users1 AS a JOIN users2 AS b ON a.ip_address = b.ip_address
     will give you {'a': 'users1', 'b': 'users2'}
     """
-    aliases = dict()
-    last_keyword_token = None
-    last_table_name = None
-
-    for token in get_query_tokens(query):
-        # print(token.ttype, token, last_table_name)
-
-        # handle "FROM foo alias" syntax (i.e, "AS" keyword is missing)
-        # if last_table_name and token.ttype is Name:
-        #     aliases[token.value] = last_table_name
-        #     last_table_name = False
-
-        if last_keyword_token:
-            if last_keyword_token.value.upper() in ["FROM", "JOIN", "INNER JOIN"]:
-                last_table_name = token.value
-
-            elif last_table_name and last_keyword_token.value.upper() in ["AS"]:
-                aliases[token.value] = last_table_name
-                last_table_name = False
-
-        last_keyword_token = token if token.is_keyword else False
-
+    aliases = {}
+    
+    # Remove extra whitespace and convert to lowercase for processing
+    query_clean = ' '.join(query.split()).lower()
+    
+    # Pattern to match table aliases in FROM and JOIN clauses
+    # Matches: table_name [AS] alias
+    # Uses word boundaries to ensure we match complete words
+    patterns = [
+        # Pattern for explicit AS keyword: table_name AS alias
+        r'\b(\w+)\s+as\s+(\w+)\b',
+        # Pattern for implicit alias: table_name alias (but not if followed by ON, WHERE, etc.)
+        r'\b(\w+)\s+(\w+)(?=\s+(?:on|where|group|order|having|limit|union|except|intersect|;|$)|\s*$)'
+    ]
+    
+    # Find all table alias patterns
+    for pattern in patterns:
+        matches = re.findall(pattern, query_clean)
+        for table_name, alias in matches:
+            # Skip SQL keywords that might be matched incorrectly
+            sql_keywords = {
+                'select', 'from', 'where', 'join', 'inner', 'left', 'right', 'full', 'outer',
+                'on', 'and', 'or', 'not', 'in', 'exists', 'between', 'like', 'is', 'null',
+                'group', 'by', 'order', 'having', 'limit', 'offset', 'union', 'all', 'distinct',
+                'case', 'when', 'then', 'else', 'end', 'as', 'with', 'recursive'
+            }
+            
+            if table_name not in sql_keywords and alias not in sql_keywords:
+                aliases[alias] = table_name
+    
+    # Special handling for FROM and JOIN clauses to be more precise
+    # Find FROM clause
+    from_match = re.search(r'\bfrom\s+(\w+)(?:\s+as)?\s+(\w+)', query_clean)
+    if from_match:
+        table_name, alias = from_match.groups()
+        if alias not in {'where', 'join', 'inner', 'left', 'right', 'full', 'outer', 'group', 'order', 'having', 'limit'}:
+            aliases[alias] = table_name
+    
+    # Find JOIN clauses
+    join_pattern = r'\bjoin\s+(\w+)(?:\s+as)?\s+(\w+)'
+    join_matches = re.findall(join_pattern, query_clean)
+    for table_name, alias in join_matches:
+        if alias not in {'on', 'where', 'group', 'order', 'having', 'limit'}:
+            aliases[alias] = table_name
+    
     return aliases
 
 
