@@ -136,32 +136,12 @@ def get_query_columns(query: str) -> List[str]:
                 and last_token.value.upper() not in ["AS"]
             ):
                 if token.value.upper() not in functions_ignored:
-                    if str(last_token) == ".":
-                        # print('DOT', last_token, columns[-1])
-
-                        # we have table.column notation example
-                        # append column name to the last entry of columns
-                        # as it is a table name in fact
-                        table_name = resolve_table_alias(columns[-1])
-
-                        columns[-1] = "{}.{}".format(table_name, token)
-                    else:
-                        columns.append(str(token.value))
-            elif last_keyword in ["INTO"] and last_token.ttype is Punctuation:
-                # INSERT INTO `foo` (col1, `col2`) VALUES (..)
-                #  print(last_keyword, token, last_token)
-                columns.append(str(token.value).strip("`"))
+                    pass
         elif token.ttype is Wildcard:
             # handle * wildcard in SELECT part, but ignore count(*)
             # print(last_keyword, last_token, token.value)
             if last_keyword == "SELECT" and last_token.value != "(":
-
-                if str(last_token) == ".":
-                    # handle SELECT foo.*
-                    table_name = resolve_table_alias(columns[-1])
-                    columns[-1] = "{}.{}".format(table_name, str(token))
-                else:
-                    columns.append(str(token.value))
+                pass
 
         last_token = token
 
