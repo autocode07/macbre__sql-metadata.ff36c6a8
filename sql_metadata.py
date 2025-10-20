@@ -59,17 +59,21 @@ def get_query_tokens(query: str) -> List[sqlparse.sql.Token]:
     :type query str
     :rtype: list[sqlparse.sql.Token]
     """
-    query = preprocess_query(query)
-    parsed = sqlparse.parse(query)
-
-    # handle empty queries (#12)
-    if not parsed:
-        return []
-
-    tokens = TokenList(parsed[0].tokens).flatten()
-    # print([(token.value, token.ttype) for token in tokens])
-
-    return [token for token in tokens if token.ttype is not Whitespace]
+    parsed = sqlparse.parse(preprocess_query(query))[0]
+    
+    def extract_tokens(token_list):
+        tokens = []
+        for token in token_list.tokens:
+            if hasattr(token, 'tokens'):
+                # If token has sub-tokens, recursively extract them
+                tokens.extend(extract_tokens(token))
+            else:
+                # Skip whitespace tokens
+                if token.ttype is not Whitespace:
+                    tokens.append(token)
+        return tokens
+    
+    return extract_tokens(parsed)
 
 
 def get_query_columns(query: str) -> List[str]:
