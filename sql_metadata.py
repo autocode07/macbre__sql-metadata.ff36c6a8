@@ -279,31 +279,6 @@ def get_query_tables(query: str) -> List[str]:
     query = query.replace('"', "")
     tokens = get_query_tokens(query)
 
-    for index, token in enumerate(tokens):
-        # print([token, token.ttype, last_token, last_keyword])
-        if token.is_keyword and token.value.upper() in table_syntax_keywords:
-            # keep the name of the last keyword, the next one can be a table name
-            last_keyword = token.value.upper()
-            # print('keyword', last_keyword)
-        elif str(token) == "(":
-            # reset the last_keyword for INSERT `foo` VALUES(id, bar) ...
-            last_keyword = None
-        elif token.is_keyword and str(token).upper() in ["FORCE", "ORDER", "GROUP BY"]:
-            # reset the last_keyword for queries like:
-            # "SELECT x FORCE INDEX"
-            # "SELECT x ORDER BY"
-            # "SELECT x FROM y GROUP BY x"
-            last_keyword = None
-        elif (
-            token.is_keyword
-            and str(token).upper() == "SELECT"
-            and last_keyword in ["INTO", "TABLE"]
-        ):
-            # reset the last_keyword for "INSERT INTO SELECT" and "INSERT TABLE SELECT" queries
-            last_keyword = None
-        elif token.ttype is Name or token.is_keyword:
-            tables = _update_table_names(tables, tokens, index, last_keyword)
-
     return unique(tables)
 
 
