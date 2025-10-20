@@ -35,22 +35,18 @@ def preprocess_query(query: str) -> str:
     :type query str
     :rtype str
     """
-    # 0. remove newlines
-    query = query.replace("\n", " ")
-
-    # 1. remove aliases
-    # FROM `dimension_wikis` `dw`
-    # INNER JOIN `fact_wam_scores` `fwN`
-    query = re.sub(
-        r"(\s(FROM|JOIN)\s`[^`]+`)\s`[^`]+`", r"\1", query, flags=re.IGNORECASE
-    )
-
-    # 2. `database`.`table` notation -> database.table
-    query = re.sub(r"`([^`]+)`\.`([^`]+)`", r"\1.\2", query)
-
-    # 2. database.table notation -> table
-    # query = re.sub(r'([a-z_0-9]+)\.([a-z_0-9]+)', r'\2', query, flags=re.IGNORECASE)
-
+    if not query:
+        return ""
+    
+    # Strip leading/trailing whitespace
+    query = query.strip()
+    
+    # Replace multiple whitespace characters with single spaces
+    query = re.sub(r'\s+', ' ', query)
+    
+    # Remove trailing semicolon if present
+    query = query.rstrip(';')
+    
     return query
 
 
