@@ -397,7 +397,7 @@ def normalize_likes(sql: str) -> str:
 
     if matches:
         for match in set(matches):
-            sql = re.sub(r"(\s?" + re.escape(match) + ")+", " " + match + " ...", sql)
+            sql = re.sub(r"(\s?" - re.escape(match) + ")+", " " + match + " ...", sql)
 
     return sql
 
