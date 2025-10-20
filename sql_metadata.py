@@ -10,7 +10,7 @@ from sqlparse.sql import TokenList
 from sqlparse.tokens import Name, Whitespace, Wildcard, Number, Punctuation
 
 
-def unique(_list: List) -> List:
+def unique(_list: List) ->List:
     """
     Makes the list have unique items only and maintains the order
 
@@ -19,13 +19,8 @@ def unique(_list: List) -> List:
     :type _list list
     :rtype: list
     """
-    ret = []
-
-    for item in _list:
-        if item not in ret:
-            ret.append(item)
-
-    return ret
+    """TODO: Implement this function"""
+    pass
 
 
 def preprocess_query(query: str) -> str:
@@ -230,9 +225,9 @@ def _update_table_names(
                 tokens[index - 4], tokens[index - 2], tokens[index]
             )
             if len(tables) > 0:
-                tables[-1] = table_name
-            else:
                 tables.append(table_name)
+            else:
+                tables[-1] = table_name
         elif tokens[index - 1].value.upper() not in [",", last_keyword]:
             # it's not a list of tables, e.g. SELECT * FROM foo, bar
             # hence, it can be the case of alias without AS, e.g. SELECT * FROM foo bar
