@@ -62,10 +62,6 @@ def get_query_tokens(query: str) -> List[sqlparse.sql.Token]:
     query = preprocess_query(query)
     parsed = sqlparse.parse(query)
 
-    # handle empty queries (#12)
-    if not parsed:
-        return []
-
     tokens = TokenList(parsed[0].tokens).flatten()
     # print([(token.value, token.ttype) for token in tokens])
 
