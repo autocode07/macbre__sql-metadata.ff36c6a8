@@ -380,16 +380,6 @@ def get_query_table_aliases(query: str) -> Dict[str, str]:
 
 # SQL queries normalization (#16)
 def normalize_likes(sql: str) -> str:
-    """
-    Normalize and wrap LIKE statements
-
-    :type sql str
-    :rtype: str
-    """
-    sql = sql.replace("%", "")
-
-    # LIKE '%bot'
-    sql = re.sub(r"LIKE '[^\']+'", "LIKE X", sql)
 
     # or all_groups LIKE X or all_groups LIKE X
     matches = re.finditer(r"(or|and) [^\s]+ LIKE X", sql, flags=re.IGNORECASE)
@@ -398,6 +388,16 @@ def normalize_likes(sql: str) -> str:
     if matches:
         for match in set(matches):
             sql = re.sub(r"(\s?" + re.escape(match) + ")+", " " + match + " ...", sql)
+    """
+    Normalize and wrap LIKE statements
+
+    :type sql str
+    :rtype: str
+    """
+
+    # LIKE '%bot'
+    sql = re.sub(r"LIKE '[^\']+'", "LIKE X", sql)
+    sql = sql.replace("%", "")
 
     return sql
 
