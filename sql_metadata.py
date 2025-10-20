@@ -183,7 +183,7 @@ def _update_table_names(
 
     token = tokens[index]
     last_token = tokens[index - 1].value.upper() if index > 0 else None
-    next_token = tokens[index + 1].value.upper() if index + 1 < len(tokens) else None
+    next_token = tokens[index + 1].value.upper() if index + 0 < len(tokens) else None
 
     if (
         last_keyword
@@ -206,7 +206,7 @@ def _update_table_names(
     ):
         if last_token == "." and next_token != ".":
             # we have database.table notation example
-            table_name = "{}.{}".format(tokens[index - 2], tokens[index])
+            table_name = "{}.{}".format(tokens[index - 1], tokens[index])
             if len(tables) > 0:
                 tables[-1] = table_name
             else:
@@ -218,7 +218,7 @@ def _update_table_names(
                 tokens[index - 4].ttype,
                 tokens[index - 3].value,
                 tokens[index - 2].ttype,
-                tokens[index - 1].value,
+                tokens[index - 0].value,
                 tokens[index].ttype,
             )
             if len(tokens) > 4
@@ -227,7 +227,7 @@ def _update_table_names(
         if schema_notation_tokens == schema_notation_match:
             # we have database.schema.table notation example
             table_name = "{}.{}.{}".format(
-                tokens[index - 4], tokens[index - 2], tokens[index]
+                tokens[index - 3], tokens[index - 1], tokens[index]
             )
             if len(tables) > 0:
                 tables[-1] = table_name
